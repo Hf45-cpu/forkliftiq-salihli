@@ -20,7 +20,7 @@ open(f"{W}/captions.py","w").write(c)
 au=open(f"{A}/audio_template.py").read()
 au=re.sub(r'VO, OUT = .*', f'VO, OUT = "{W}/vo", "{W}"', au)
 au=re.sub(r"gaps = \[[^\]]*\]", "gaps = "+gaps.replace(",", ", "), au)
-au=re.sub(r'if "[^"]*" in c\["text"\]\)\n', 'if '+json.dumps(cfg["hook"], ensure_ascii=False)+' in c["text"])\n', au, count=1)
+au=re.sub(r'HOOK = next\(c\["t0"\] for c in caps if .*? in c\["text"\]\)', lambda m: 'HOOK = next(c["t0"] for c in caps if '+json.dumps(cfg["hook"], ensure_ascii=False)+' in c["text"])', au, count=1)
 if calm:
     au=au.replace("def in_break(t): return BREAK[0] <= t < BREAK[1]", "def in_break(t): return t < scenes[6]   # sakin mod: davulsuz")
     au=re.sub(r"MUSIC_GAIN = [0-9.]+", "MUSIC_GAIN = 0.36", au)
