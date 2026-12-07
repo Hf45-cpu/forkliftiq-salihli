@@ -1,0 +1,57 @@
+{
+ "hook": "İLK DURAK",
+ "bubble": "İLK KASETİN?",
+ "chaps": [
+  null,
+  "#1 CAMEKÂN",
+  "#2 KASET DOLDURMA",
+  "#3 KALEMLE SARMA",
+  "#4 PEKİ NE OLDU?",
+  "#5 BUGÜN",
+  null
+ ],
+ "chunks": [
+  [
+   "YENİ ALBÜM ÇIKTI MI,",
+   "*İLK DURAK* KASETÇİYDİ."
+  ],
+  [
+   "RAFLARDA *YÜZLERCE KASET,*",
+   "CAMEKÂNDA EN YENİLER.",
+   "*HOPARLÖRDEN* DE",
+   "SON ÇIKAN ŞARKI ÇALARDI."
+  ],
+  [
+   "PARAN YETMEZSE,",
+   "KASETÇİ SEÇTİĞİN ŞARKILARI",
+   "*BOŞ BİR KASETE* DOLDURURDU."
+  ],
+  [
+   "EVE GELİNCE KASETİ",
+   "*KALEMLE* SARAR,",
+   "KAPAĞINDAKİ *SÖZLERİ* EZBERLERDİK."
+  ],
+  [
+   "PEKİ *NE OLDU?*",
+   "ÖNCE *CD* GELDİ,",
+   "SONRA *İNTERNET,*",
+   "SONUNDA DA *MÜZİK UYGULAMALARI.*"
+  ],
+  [
+   "BUGÜN ŞARKILAR",
+   "BİR *DOKUNUŞ* UZAĞIMIZDA.",
+   "AMA O KASETÇİ KAPISI...",
+   "*ARTIK YOK.*"
+  ],
+  [
+   "SENİN İLK ALDIĞIN",
+   "*KASET* HANGİSİYDİ?",
+   "*YORUMLARA YAZ.*"
+  ],
+  [
+   "KAYBOLAN MESLEKLER",
+   "SERİSİNİ KAÇIRMAMAK İÇİN...",
+   "*ABONE OLMAYI UNUTMA.*"
+  ]
+ ]
+}
