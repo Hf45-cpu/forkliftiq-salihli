@@ -40,3 +40,8 @@ bash $S/make_video.sh <iş> /home/user/forkliftiq-salihli/shorts/<ad>.mp4 [--cal
 Videoyu `SendUserFile` ile gönder, kaynak dosyaları `shorts/kaynak_<ad>/` altına kopyala, `claude/...` dalına commit+push et, raw indirme linkini ver:
 `https://github.com/Hf45-cpu/forkliftiq-salihli/raw/<dal>/shorts/<ad>.mp4`
 Kısa özet yaz: konu, süre, sahneler (madde madde), Whisper sonucu, bilinen kusur varsa açıkça.
+
+## Yeni (v2): Doğal ses + gerçekçi görsel hattı
+- **Ses (önerilen, ücretsiz):** `scripts/edge_voice.py <iş> [tr-TR-AhmetNeural]` → Microsoft Edge nöral Türkçe ses. `vo/l*.wav` + kelime zamanları `words.json` üretir (altyazı kelime kelime senkron). Gerekli: `pip install edge-tts`, ortamda `speech.platform.bing.com` izni, `SSL_CERT_FILE=/root/.ccr/ca-bundle.crt`. Chatterbox (`voice.sh`) yalnızca yedek.
+- **Font:** Anton (`~/.cache/kmshorts/fonts/Anton-Regular.ttf`, google/fonts reposundan) — kalın Shorts altyazısı; o anki kelime sarı ve büyük.
+- **Gerçekçi görsel:** vidIQ `vidiq_image_generate` 9:16 (12 kredi/görsel, onay al) → `shorts/kaynak_araba/render.py` kamera hareketi, hız çizgileri, sarsıntı, whip geçiş; `audio.py` müzik + efekt + ducking.

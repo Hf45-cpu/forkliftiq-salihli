@@ -4,10 +4,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 W, H, FPS = 1080, 1920, 30
 D = '/tmp/claude-0/s/947538453811/scratchpad/car'
-FONT = '/root/.cache/kmshorts/fonts/DejaVuSans-Bold.ttf'
+FONT = '/root/.cache/kmshorts/fonts/Anton-Regular.ttf'
 F_CAP, F_YEAR, F_SM = ImageFont.truetype(FONT, 66), ImageFont.truetype(FONT, 150), ImageFont.truetype(FONT, 54)
 lines = json.load(open(f'{D}/narration.json'))
-GAP = .18
+GAP = .3
 dur = []
 for i in range(len(lines)):
     try:
@@ -65,29 +65,48 @@ def chunks(text):
         if len(' '.join(cur)) > 15 or w[-1] in '.,!?': out.append(' '.join(cur)); cur = []
     if cur: out.append(' '.join(cur))
     return out
-CAPT = [l['text'] for l in lines]
-for a_, b_ in [('bin yedi yüz altmış dokuz', '1769'), ('Bin sekiz yüz seksen altıda', '1886\'da'), ('Bin dokuz yüz sekizde', '1908\'de'), ('Bin dokuz yüz altmış birde', '1961\'de'), ('dört kilometre', '4 km'), ('yüz kilometreden', '100 km\'den'), ('yüz otuz günde', '130 günde'), ('yüz yıl', '100 yıl')]:
-    CAPT = [c.replace(a_, b_) for c in CAPT]
+WORDS = json.load(open(f'{D}/words.json'))
+REPL = [('yedi yüz altmış dokuz.', None), ('bin yedi yüz altmış dokuz.', '1769.'), ('bin sekiz yüz seksen altıda', "1886'da"), ('bin dokuz yüz sekizde', "1908'de"),
+        ('bin dokuz yüz altmış birde', "1961'de"), ('dört kilometre', '4 KM'), ('yüz kilometreden', "100 KM'den"), ('yüz otuz günde', '130 günde'), ('yüz yıl', '100 yıl')]
+norm = lambda w: w.lower().replace('İ', 'i').strip('.,!?')
 CAPS = []
-for i, l in enumerate(lines):
-    cs = chunks(CAPT[i]); tot = sum(len(c) + 3 for c in cs); acc = t0[i]
-    for c in cs:
-        dd = dur[i] * (len(c) + 3) / tot; CAPS.append((acc, acc + dd, c)); acc += dd
-HL = ('4', 'km', 'km,', '1769.', 'buharla', 'duvara', 'çarptı.', 'benzinli', 'Üç', '1886\'da', '1888', 'Bertha,', '100', 'km\'den', '1908\'de', 'Model', 'T', 'herkesin', '1961\'de', 'Devrim,', '130', 'günde', 'elektrikle', 'kendi', 'Yorumlara', 'yaz.', 'abone')
+for i, wl in enumerate(WORDS):
+    sh = 0.03 + 1323 / 44100 * 0 - (wl[0][0] if wl else 0) + 0.03
+    toks = [[t0[i] + s_ + sh, t0[i] + e_ + sh, w] for s_, e_, w in wl]
+    ow = lines[i]['text'].split()
+    if len(ow) == len(toks):
+        for tk, o in zip(toks, ow): tk[2] = o
+    else: print('UYARI kelime sayısı', i, len(ow), len(toks))
+    for ph, rp in REPL:
+        if not rp: continue
+        p = ph.split(); n = len(p); j = 0
+        while j + n <= len(toks):
+            if [norm(x[2]) for x in toks[j:j + n]] == [norm(x) for x in p]:
+                toks[j:j + n] = [[toks[j][0], toks[j + n - 1][1], rp + ('' if rp[-1] in '.,' else toks[j + n - 1][2][len(toks[j + n - 1][2].rstrip('.,!?')):])]]
+            j += 1
+    g = []
+    for k_, tk in enumerate(toks):
+        g.append(tk)
+        if len(g) == 3 or len(' '.join(x[2] for x in g)) > 13 or tk[2][-1] in '.,!?' or k_ == len(toks) - 1:
+            CAPS.append(g); g = []
+for k_ in range(len(CAPS)):
+    nxt = CAPS[k_ + 1][0][0] if k_ + 1 < len(CAPS) else 1e9
+    CAPS[k_][-1][1] = min(max(CAPS[k_][-1][1], CAPS[k_][-1][1] + .25), nxt)
+FC = ImageFont.truetype(FONT, 104); FC2 = ImageFont.truetype(FONT, 116)
+up = lambda w: w.replace('i', 'İ').replace('ı', 'I').upper()
 
 def caption(fr, t):
     d = ImageDraw.Draw(fr)
-    for a, b, c in CAPS:
-        if a <= t < b:
-            pop = min(1, (t - a) / .08); words = c.upper().replace('İ', 'İ').split()
-            # satırı kelime kelime: vurgu kelimeleri sarı
-            x = 0; parts = []
-            for w in c.split():
-                parts.append((w.replace('i', 'İ').replace('ı', 'I').upper(), (255, 214, 0) if w.strip('.,!?') in [h.strip('.,!?') for h in HL] else (255, 255, 255)))
-            sp = d.textlength(' ', font=F_CAP); total = sum(d.textlength(p, font=F_CAP) for p, _ in parts) + sp * (len(parts) - 1)
-            x = (W - total) / 2; y = H * .70 - (1 - pop) * 20
-            for p, col in parts:
-                d.text((x, y), p, font=F_CAP, fill=col, stroke_width=9, stroke_fill=(0, 0, 0)); x += d.textlength(p, font=F_CAP) + sp
+    for g in CAPS:
+        if g[0][0] - .05 <= t < g[-1][1]:
+            pop = min(1, (t - g[0][0] + .05) / .1); sp = 26
+            ws = [(up(w), (255, 214, 0) if s_ <= t < e_ + .05 or (t >= e_ and w is g[-1][2]) and False else (255, 255, 255), s_ <= t) for s_, e_, w in g]
+            cur = max([k for k, (s_, e_, w) in enumerate(g) if s_ <= t] or [0])
+            widths = [d.textlength(w, font=FC2 if k == cur else FC) for k, (w, c, _) in enumerate(ws)]
+            x = (W - sum(widths) - sp * (len(ws) - 1)) / 2; y = H * .68 + (1 - pop) * 30
+            for k, (w, c, _) in enumerate(ws):
+                f = FC2 if k == cur else FC; col = (255, 214, 0) if k == cur else (255, 255, 255)
+                d.text((x, y - (8 if k == cur else 0)), w, font=f, fill=col, stroke_width=10, stroke_fill=(0, 0, 0)); x += widths[k] + sp
             break
 
 def year(fr, t, s, ts):
@@ -97,7 +116,7 @@ def year(fr, t, s, ts):
     k = min(1, e / .18) * min(1, (2.6 - e) / .3)
     ov = Image.new('RGBA', (W, H)); d = ImageDraw.Draw(ov)
     sc = 1 + (1 - min(1, e / .18)) * .4
-    f = ImageFont.truetype(FONT, int(150 * sc)); w = d.textlength(s, font=f)
+    f = ImageFont.truetype(FONT, int(200 * sc)); w = d.textlength(s, font=f)
     d.text(((W - w) / 2, 250), s, font=f, fill=(255, 214, 0, int(255 * k)), stroke_width=10, stroke_fill=(0, 0, 0, int(255 * k)))
     fr.alpha_composite(ov)
 
@@ -135,7 +154,7 @@ def frame(t):
         d = ImageDraw.Draw(fr, 'RGBA'); p = min(1, e / .35); bw, bh = 640, 150; y = H * .42
         bounce = 1 + .06 * math.sin(e * 7) * math.exp(-e)
         x0 = (W - bw * bounce) / 2; d.rounded_rectangle([x0, y, x0 + bw * bounce, y + bh * bounce], 40, fill=(220, 0, 0, int(240 * p)))
-        text_c(d, y + 38, 'ABONE OL', ImageFont.truetype(FONT, 76), (255, 255, 255), 0)
+        text_c(d, y + 38, 'ABONE OL', ImageFont.truetype(FONT, 92), (255, 255, 255), 0)
         if e > 1.3: text_c(d, y + 200, '🔔 bildirimleri aç'.replace('🔔 ', ''), F_SM, (255, 255, 255), 6)
     caption(fr, t)
     a = np.asarray(fr.convert('RGB')).astype(np.float32) * VIG
